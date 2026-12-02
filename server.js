@@ -44,6 +44,7 @@ export function createApp(db, { notify = smtpNotifier() } = {}) {
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'",
     });
+    if (process.env.NOINDEX) res.set('X-Robots-Tag', 'noindex, nofollow'); // preview deploys must not compete with the real site in Google
     next();
   });
   app.use(express.static('public', { maxAge: PROD ? '7d' : 0 }));
@@ -149,7 +150,7 @@ export function createApp(db, { notify = smtpNotifier() } = {}) {
     res.redirect(303, '/contact?sent=1');
   });
 
-  app.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallow: /admin\nSitemap: ${siteUrl(req)}/sitemap.xml\n`));
+  app.get('/robots.txt', (req, res) => res.type('text').send(process.env.NOINDEX ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nDisallow: /admin\nSitemap: ${siteUrl(req)}/sitemap.xml\n`));
   app.get('/sitemap.xml', (req, res) => {
     const base = siteUrl(req);
     const urls = ['/', '/products', '/blog', '/about', '/contact', '/privacy',

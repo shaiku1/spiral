@@ -1,0 +1,17 @@
+# Client preview on Render's free plan. Data resets when the service restarts (no persistent disk on free).
+services:
+  - type: web
+    name: spiral-preview
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: NOINDEX
+        value: "1"
+      - key: ADMIN_PASSWORD
+        generateValue: true

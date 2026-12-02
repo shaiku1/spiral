@@ -182,6 +182,16 @@ test('every admin link works', async () => {
   assert.deepEqual(broken, []);
 });
 
+test('NOINDEX hides a preview deploy from search engines', async () => {
+  process.env.NOINDEX = '1';
+  try {
+    const r = await go('/');
+    assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
+    assert.equal(await (await go('/robots.txt')).text(), 'User-agent: *\nDisallow: /\n');
+  } finally { delete process.env.NOINDEX; }
+  assert.equal((await go('/')).headers.get('x-robots-tag'), null);
+});
+
 test('settings reject javascript: URLs', async () => {
   await form('/admin/settings', { linkedin: 'javascript:alert(1)', whatsapp: '+91 77983-21414', hero_title: 'Hi', offices: 'X | Y | 1' });
   const s = Object.fromEntries(db.prepare('SELECT key, value FROM settings').all().map(r => [r.key, r.value]));
