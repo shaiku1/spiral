@@ -64,10 +64,22 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdro
 .nav ul a:hover{background:var(--paper)}
 .nav ul a[aria-current]{color:var(--accent-ink);box-shadow:inset 0 -2px var(--accent)}
 .menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:var(--radius);width:44px;height:44px;font-size:1.3rem;cursor:pointer}
+/* Products dropdown: hover or keyboard focus */
+.has-sub{position:relative}
+.has-sub>a::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+.has-sub:hover>a::after,.has-sub:focus-within>a::after{transform:translateY(0) rotate(-135deg)}
+.nav .sub{display:block;position:absolute;top:100%;left:0;min-width:300px;padding:8px;margin-top:8px;background:#fff;border:1px solid var(--line);border-top:2px solid var(--accent);border-radius:var(--radius);box-shadow:0 24px 48px -20px rgba(10,20,32,.35);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .18s,transform .18s,visibility .18s}
+.nav .sub::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px} /* hover bridge over the gap */
+.has-sub:hover .sub,.has-sub:focus-within .sub{opacity:1;visibility:visible;transform:none}
+.nav .sub a{padding:12px 14px;font-weight:600}
+.nav .sub a:hover{background:var(--paper);color:var(--accent-ink)}
+.nav .sub small{display:block;font-weight:400;font-size:.8rem;color:var(--steel);margin-top:2px}
 @media(max-width:860px){
   .nav ul{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;gap:0;background:#fff;border-bottom:1px solid var(--line);padding:8px 0}
   .nav ul.open{display:flex}
   .nav ul a{padding:14px 20px;border-radius:0}
+  .nav .sub{position:static;opacity:1;visibility:visible;transform:none;min-width:0;margin:0;padding:0 0 0 16px;border:0;box-shadow:none;background:none}
+  .nav .sub small,.has-sub>a::after{display:none}
   .menu-btn{display:block}
   .nav .btn{display:none}
 }

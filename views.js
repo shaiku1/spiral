@@ -87,7 +87,11 @@ ${jsonld.map(ld)}
 <header><nav class="wrap nav" aria-label="Main">
   <a href="/"><img src="/images/spiral-logo-1.png" alt="Spiral Valve home" width="140" height="44"></a>
   <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu">&#9776;</button>
-  <ul id="menu">${nav.map(([h, l]) => html`<li><a href="${h}"${path.startsWith(h) ? html` aria-current="page"` : ''}>${l}</a></li>`)}</ul>
+  <ul id="menu">${nav.map(([h, l]) => html`<li${h === '/products' ? html` class="has-sub"` : ''}><a href="${h}"${path.startsWith(h) ? html` aria-current="page"` : ''}>${l}</a>${h === '/products' ? html`
+    <ul class="sub">
+      <li><a href="/products#manual">Manual Valves<small>Ball, gate, globe, PTFE lined, flush bottom &amp; more</small></a></li>
+      <li><a href="/products#automation">Valve Automation<small>Actuated, motorized &amp; control valves</small></a></li>
+    </ul>` : ''}</li>`)}</ul>
   <a class="btn btn-primary" href="/contact">Get a Quote</a>
 </nav></header>
 <main id="main">${body}</main>
