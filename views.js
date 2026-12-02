@@ -361,8 +361,20 @@ const standards = () => html`<div class="std" aria-label="Standards"><div class=
   <span>Built &amp; tested to</span>${['ISO 17292', 'BS 5351', 'ASME B16.34', 'API 598', 'BS 6755', 'ASME B16.5', 'ASME B16.10'].map(x => html`<b>${x}</b>`)}
 </div></div>`;
 
+// Logos from the old site, in public/images/clients/.
+const CLIENT_LOGOS = [
+  ['tata-projects.webp', 'Tata Projects'], ['npcil.webp', 'NPCIL'], ['adani.png', 'Adani'], ['grasim.png', 'Grasim (Aditya Birla)'],
+  ['jsw-steel.webp', 'JSW Steel'], ['jsw-cement.webp', 'JSW Cement'], ['am-ns-india.png', 'AM/NS India'], ['upl.webp', 'UPL'],
+  ['pidilite.png', 'Pidilite'], ['asian-paints.webp', 'Asian Paints'], ['lupin.webp', 'Lupin'], ['alkem.webp', 'Alkem Laboratories'],
+  ['wockhardt.webp', 'Wockhardt'], ['macleods.webp', 'Macleods'], ['dcm-shriram.webp', 'DCM Shriram'], ['wipro-water.webp', 'Wipro Water'],
+  ['owens-corning.png', 'Owens Corning'], ['polycab.webp', 'Polycab'], ['kei.webp', 'KEI Wires & Cables'], ['rr-kabel.webp', 'RR Kabel'],
+  ['bhushan.webp', 'Bhushan Power & Steel'], ['aarti.webp', 'Aarti Pharmalabs'], ['aarti-drugs.webp', 'Aarti Drugs'], ['hikal.webp', 'Hikal'],
+  ['nocil.webp', 'NOCIL'], ['camlin.webp', 'Camlin Fine Sciences'], ['alivus.png', 'Alivus Life Sciences'], ['gnal.webp', 'GNAL'],
+  ['gulbrandsen.webp', 'Gulbrandsen'], ['finorchem.webp', 'Finorchem'], ['champion.webp', 'Champion'], ['medleylab.webp', 'Medley'],
+  ['prince.webp', 'Prince Pipes'], ['klj.webp', 'KLJ Group'], ['atehuber.png', 'ATE Huber'], ['harentextile.png', 'Haren Textiles'],
+];
+
 export const aboutPage = ({ s, manual, automation }) => {
-  const clientCount = s.clients.split(',').filter(c => c.trim()).length;
   return html`
   <section class="page-head"><div class="wrap">
     <p class="eyebrow">About Us</p>
@@ -371,7 +383,7 @@ export const aboutPage = ({ s, manual, automation }) => {
     <div class="facts">
       <div><b>${manual.length + automation.length}</b>Valve types</div>
       <div><b>${parseOffices(s.offices).length}</b>Offices &amp; plant</div>
-      <div><b>${clientCount}+</b>Industrial clients</div>
+      <div><b>${CLIENT_LOGOS.length}+</b>Industrial clients</div>
       <div><b>5&#9733;</b>16 Google reviews</div>
     </div>
   </div></section>
@@ -431,7 +443,12 @@ export const aboutPage = ({ s, manual, automation }) => {
   ${standards()}
 
   ${industries()}
-  ${clients(s)}
+
+  <section class="paper"><div class="wrap">
+    <p class="eyebrow reveal">Our clients</p>
+    <h2 class="reveal">Trusted by leading names in Indian industry.</h2>
+    <ul class="logos">${CLIENT_LOGOS.map(([f, n]) => html`<li class="reveal"><img loading="lazy" src="/images/clients/${f}" alt="${n}" title="${n}"></li>`)}</ul>
+  </div></section>
 
   <section><div class="wrap">
     <p class="eyebrow reveal">Where to find us</p>
