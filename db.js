@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { PRODUCTS, OLD_SEED } from './products-data.js';
+import { POSTS } from './posts-data.js';
 
 export function hashPassword(pw) {
   const salt = randomBytes(16).toString('hex');
@@ -79,6 +80,13 @@ function seed(db) {
       for (const f of ['summary', 'description', 'specs', 'image'])
         if (!cur[f] || OLD_SEED[f]?.includes(cur[f])) db.prepare(`UPDATE products SET ${f} = ? WHERE id = ?`).run(p[f], cur.id);
     }
+  }
+
+  // Launch posts are seeded once (flagged), so posts an admin deletes do not reappear on restart.
+  if (!db.prepare("SELECT 1 FROM settings WHERE key = 'posts_seeded'").get()) {
+    const ins = db.prepare("INSERT OR IGNORE INTO posts (slug, title, excerpt, body, image, published, created_at) VALUES (?, ?, ?, ?, ?, 1, datetime('now', ?))");
+    POSTS.forEach((p, i) => ins.run(p.slug, p.title, p.excerpt, p.body, p.image, `-${i} minutes`)); // keeps list order
+    db.prepare("INSERT INTO settings (key, value) VALUES ('posts_seeded', '1')").run();
   }
 
   if (!db.prepare('SELECT 1 FROM users LIMIT 1').get()) {

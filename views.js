@@ -26,12 +26,24 @@ export function parseSpecs(t) {
 export const parseOffices = t => t.split('\n').map(l => l.split('|').map(x => x.trim())).filter(o => o[0]);
 const paras = t => t.split(/\n\s*\n/).filter(p => p.trim()).map(p => html`<p>${p.trim()}</p>`);
 
+// Inline: **bold** and [text](/internal-path). Only site-relative links, so no javascript: or off-site URLs.
+const inline = s => {
+  const out = [];
+  let last = 0;
+  for (const m of s.matchAll(/\[([^\]]+)\]\((\/[^)\s]*)\)|\*\*([^*]+)\*\*/g)) {
+    out.push(s.slice(last, m.index), m[1] ? html`<a href="${m[2]}">${m[1]}</a>` : html`<strong>${m[3]}</strong>`);
+    last = m.index + m[0].length;
+  }
+  out.push(s.slice(last));
+  return out;
+};
+
 // Blog body: blank-line separated blocks; "## " heading, "- " list items, otherwise paragraph.
 export const formatBody = t => t.split(/\n\s*\n/).filter(b => b.trim()).map(b => {
   b = b.trim();
   if (b.startsWith('## ')) return html`<h2>${b.slice(3)}</h2>`;
-  if (b.startsWith('- ')) return html`<ul>${b.split('\n').map(l => html`<li>${l.replace(/^-\s*/, '')}</li>`)}</ul>`;
-  return html`<p>${b}</p>`;
+  if (b.startsWith('- ')) return html`<ul>${b.split('\n').map(l => html`<li>${inline(l.replace(/^-\s*/, ''))}</li>`)}</ul>`;
+  return html`<p>${inline(b)}</p>`;
 });
 
 const img = (src, alt, cls = 'img') => src
@@ -475,7 +487,7 @@ export const postForm = ({ p = {}, error }) => html`<div class="bar"><h1>${p.id 
       <label>URL slug<input name="slug" maxlength="200" value="${p.slug || ''}" placeholder="auto from title"></label>
     </div>
     <label>Excerpt <small>(shown on cards and in search results)</small><textarea name="excerpt" rows="2" maxlength="300">${p.excerpt || ''}</textarea></label>
-    <label>Body <small>(blank line = new paragraph · "## " = heading · "- " = bullet)</small><textarea name="body" rows="16">${p.body || ''}</textarea></label>
+    <label>Body <small>(blank line = new paragraph · "## " = heading · "- " = bullet · **bold** · [link text](/products/ball-valve))</small><textarea name="body" rows="16">${p.body || ''}</textarea></label>
     ${imageField(p.image)}
     <label class="check"><input type="checkbox" name="published" value="1"${p.published ? html` checked` : ''}> Published</label>
     <button class="btn btn-primary">Save post</button>

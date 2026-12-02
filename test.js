@@ -31,6 +31,21 @@ test('parseSpecs reads variant tables', async () => {
   ]);
 });
 
+test('blog body supports bold and internal links only', async () => {
+  const { formatBody } = await import('./views.js');
+  const out = String(html`${formatBody('See **our** [ball valves](/products/ball-valve).\n\n- [x](javascript:alert(1)) and [y](https://evil.example)')}`);
+  assert.equal(out, '<p>See <strong>our</strong> <a href="/products/ball-valve">ball valves</a>.</p><ul><li>[x](javascript:alert(1)) and [y](https://evil.example)</li></ul>');
+});
+
+test('launch blog posts are seeded once and published', async () => {
+  const posts = db.prepare('SELECT * FROM posts WHERE published = 1').all();
+  assert.equal(posts.length, 5);
+  const page = await (await go('/blog/ball-valve-vs-butterfly-valve')).text();
+  assert.match(page, /"@type":"BlogPosting"/);
+  assert.match(page, /<a href="\/products\/butterfly-valve">butterfly valve<\/a>/);
+  assert.match(await (await go('/blog')).text(), /Ball Valve vs Butterfly Valve/);
+});
+
 test('every seeded product has summary, description and specs', () => {
   for (const p of db.prepare('SELECT * FROM products').all()) {
     assert.ok(p.summary && p.description && p.specs && p.image, p.slug);
@@ -45,12 +60,14 @@ test('existing databases get catalogue backfilled without losing admin edits', a
   let d = openDb(f);
   d.prepare("UPDATE products SET specs = '', summary = 'Admin wrote this' WHERE slug = 'globe-valves'").run();
   d.prepare("UPDATE products SET specs = ? WHERE slug = 'ball-valve'").run(OLD_SEED.specs[0]);
+  d.prepare("DELETE FROM posts WHERE slug = 'types-of-non-return-check-valves'").run(); // admin deletes a launch post
   d.close();
   d = openDb(f);
   const globe = d.prepare("SELECT * FROM products WHERE slug = 'globe-valves'").get();
   assert.match(globe.specs, /ND-40/);
   assert.equal(globe.summary, 'Admin wrote this');
   assert.match(d.prepare("SELECT specs FROM products WHERE slug = 'ball-valve'").get().specs, /Threaded Type/);
+  assert.equal(d.prepare('SELECT COUNT(*) n FROM posts').get().n, 4); // deleted post not re-seeded
   d.close();
   for (const x of ['', '-wal', '-shm']) rmSync(f + x, { force: true });
 });
@@ -161,7 +178,7 @@ test('admin creates product and blog post', async () => {
   await go('/admin/posts/new', { method: 'POST', body: post });
   assert.equal((await go('/blog/choosing-a-ball-valve')).status, 404); // draft hidden
   post.set('published', '1');
-  const id = db.prepare('SELECT id FROM posts').get().id;
+  const id = db.prepare("SELECT id FROM posts WHERE slug = 'choosing-a-ball-valve'").get().id;
   await go(`/admin/posts/${id}`, { method: 'POST', body: post });
   const blog = await (await go('/blog/choosing-a-ball-valve')).text();
   assert.match(blog, /<h2>Intro<\/h2>/); assert.match(blog, /<li>two<\/li>/);
