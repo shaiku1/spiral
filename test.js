@@ -78,12 +78,15 @@ test('html`` escapes values', () => {
 });
 
 test('public pages render', async () => {
-  for (const p of ['/', '/products', '/products/ball-valve', '/products/globe-valves', '/blog', '/about', '/contact', '/sitemap.xml', '/robots.txt']) {
+  for (const p of ['/', '/products', '/products/ball-valve', '/products/globe-valves', '/blog', '/about', '/process', '/contact', '/sitemap.xml', '/robots.txt']) {
     const r = await go(p);
     assert.equal(r.status, 200, p);
   }
   assert.match(await (await go('/products/ball-valve')).text(), /ISO 17292/);
   assert.equal((await go('/products/nope')).status, 404);
+  const proc = await (await go('/process/')).text(); // old WordPress URL now serves the page itself
+  assert.equal(proc.match(/<ol class="steps">.*?<\/ol>/s)[0].match(/<li/g).length, 9);
+  assert.match(await (await go('/about')).text(), /Vision, mission and values/);
 
   // nav flyouts list every product under its category, in admin sort order
   const nav = (await (await go('/about')).text()).match(/<ul class="sub">.*?<\/ul>\s*<\/li>\s*<\/ul>/s)[0];

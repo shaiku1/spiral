@@ -92,7 +92,7 @@ export const productDesc = p => p.summary
   || `${p.name} manufacturer and supplier in India. Spiral ${p.category === 'manual' ? 'manual' : 'automated'} industrial valves by India Valves Automation Pvt Ltd for pharma, chemical and process industries. Request a quote.`;
 
 export function layout({ title, description, s, body, path = '/', base, canonical, image, type = 'website', jsonld = [], noindex, navProducts = [] }) {
-  const nav = [['/products', 'Products'], ['/blog', 'Blog'], ['/about', 'About'], ['/contact', 'Contact']];
+  const nav = [['/products', 'Products'], ['/blog', 'Blog'], ['/about', 'About'], ['/process', 'Process'], ['/contact', 'Contact']];
   const fullTitle = title ? `${title} | Spiral Valve` : 'Spiral Valve | Manual & Automation Valve Manufacturer in India';
   const desc = description || s.hero_text;
   return html`<!doctype html>
@@ -137,7 +137,7 @@ ${jsonld.map(ld)}
       <p>Manual and automated industrial valves by India Valves Automation Pvt Ltd. Manufactured in Rajkot, supplied across India.</p>
     </div>
     <div><h3>Products</h3><a href="/products#manual">Manual Valves</a><a href="/products#automation">Valve Automation</a><a href="/products/ball-valve">Ball Valve</a><a href="/products/actuator-ball-valve">Actuator Ball Valve</a></div>
-    <div><h3>Company</h3><a href="/about">About Us</a><a href="/blog">Blog</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a></div>
+    <div><h3>Company</h3><a href="/about">About Us</a><a href="/process">Manufacturing Process</a><a href="/blog">Blog</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a></div>
     <div><h3>Contact</h3>
       ${s.phone && html`<a href="${tel(s.phone)}">${s.phone}</a>`}
       ${s.email && html`<a href="mailto:${s.email}">${s.email}</a>`}
@@ -246,9 +246,7 @@ export function home({ s, featured, manual, automation, ballSpecs, posts }) {
     <figure class="hero-img frame"><img src="/images/actuator-ball-valve-1536x687.webp" alt="Spiral actuated ball valve" width="1536" height="687">
       <figcaption>Fig. 01 — Pneumatic actuated ball valve</figcaption></figure>
   </div></section>
-  <div class="std" aria-label="Standards"><div class="wrap">
-    <span>Built &amp; tested to</span>${['ISO 17292', 'BS 5351', 'ASME B16.34', 'API 598', 'BS 6755', 'ASME B16.5', 'ASME B16.10'].map(x => html`<b>${x}</b>`)}
-  </div></div>
+  ${standards()}
 
   <section id="products"><div class="wrap">
     <p class="eyebrow reveal">Our Products</p>
@@ -357,12 +355,148 @@ export const postPage = ({ p }) => html`
     <p><a class="btn btn-primary" href="/contact">Talk to our team &rarr;</a></p>
   </div></section>`;
 
-export const aboutPage = ({ s }) => html`
-  ${pageHead('About Us', 'Welcome to India Valves Automation Pvt Ltd.', 'The makers of Spiral valves: manual and automated valves for demanding process industries, built with quality at every stage.')}
-  ${quality()}
+const steps = (list, cls = '') => html`<ol class="steps${cls}">${list.map(([t, d]) => html`<li class="reveal"><h3>${t}</h3><p>${d}</p></li>`)}</ol>`;
+const cards = list => html`<div class="q-grid">${list.map(([ico, t, d]) => html`<div class="q reveal"><div class="ico" aria-hidden="true">${raw(ico)}</div><h3>${t}</h3><p>${d}</p></div>`)}</div>`;
+const standards = () => html`<div class="std" aria-label="Standards"><div class="wrap">
+  <span>Built &amp; tested to</span>${['ISO 17292', 'BS 5351', 'ASME B16.34', 'API 598', 'BS 6755', 'ASME B16.5', 'ASME B16.10'].map(x => html`<b>${x}</b>`)}
+</div></div>`;
+
+export const aboutPage = ({ s, manual, automation }) => {
+  const clientCount = s.clients.split(',').filter(c => c.trim()).length;
+  return html`
+  <section class="page-head"><div class="wrap">
+    <p class="eyebrow">About Us</p>
+    <h1>Engineering flow control you can rely on.</h1>
+    <p class="lead">India Valves Automation Pvt Ltd designs, casts, machines and tests Spiral manual and automated valves at our own plant in Rajkot, and supports customers from offices across Maharashtra and Gujarat.</p>
+    <div class="facts">
+      <div><b>${manual.length + automation.length}</b>Valve types</div>
+      <div><b>${parseOffices(s.offices).length}</b>Offices &amp; plant</div>
+      <div><b>${clientCount}+</b>Industrial clients</div>
+      <div><b>5&#9733;</b>16 Google reviews</div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap split">
+    <div>
+      <p class="eyebrow reveal">Who we are</p>
+      <h2 class="reveal">Quality is the backbone of our business.</h2>
+      <div class="prose reveal">
+        <p>Spiral is the valve brand of India Valves Automation Pvt Ltd. We make the valves process plants depend on every day: ball, PTFE lined, jacketed, flush bottom, gate, globe and check valves, together with pneumatic and electric actuated valves for automated lines.</p>
+        <p>Every valve starts with premium raw material from proven suppliers. It is cast in-house by the lost-wax investment casting process, machined, assembled and tested under rigid quality control at every stage, so it meets or exceeds the specification our customer asked for.</p>
+        <p>We stand for quality, reliability and a long-term commitment to our customers, and we strive for perfection in our products, our processes, our service and our relationships.</p>
+      </div>
+      <p class="reveal"><a class="btn btn-line" href="/process">See our manufacturing process &rarr;</a></p>
+    </div>
+    <figure class="frame reveal"><img loading="lazy" src="/images/actuator-ball-valve-spiral-make.webp" alt="Spiral pneumatic actuated ball valves in four sizes" width="750" height="500"><figcaption>Fig. 01 — Spiral actuated ball valves</figcaption></figure>
+  </div></section>
+
+  <section class="paper"><div class="wrap">
+    <p class="eyebrow reveal">What drives us</p>
+    <h2 class="reveal">Vision, mission and values.</h2>
+    ${cards([
+      ['&#127919;', 'Vision', 'To be the valve partner Indian process industries trust first, for both manual and automated flow control.'],
+      ['&#128640;', 'Mission', 'To deliver valves that meet international standards, on time, at a fair price, backed by responsive after-sales support.'],
+      ['&#9878;', 'Values', 'Quality without shortcuts, honest commitments, and long-term relationships with customers and suppliers.'],
+    ])}
+  </div></section>
+
+  <section><div class="wrap">
+    <p class="eyebrow reveal">Capabilities</p>
+    <h2 class="reveal">From molten metal to a tested valve.</h2>
+    <p class="lead reveal">Our Rajkot plant keeps the critical steps under one roof, so we control quality and lead time from the first casting to final dispatch.</p>
+    ${cards([
+      ['&#128293;', 'Investment casting', 'Lost-wax investment casting for accurate, near-net-shape bodies with fine detail and a smooth finish.'],
+      ['&#9881;', 'Machining & finishing', 'Fettling, machining, and heat and surface treatment where the application needs it.'],
+      ['&#128295;', 'Assembly & automation', 'Manual valves, plus pneumatic, electric and control valve packages assembled and set up in-house.'],
+      ['&#128167;', 'Pressure testing', 'Shell and seat leak testing before every valve leaves the plant.'],
+    ])}
+    <div class="duo">
+      <a class="duo-card reveal" href="/products#manual"><span class="tag">${manual.length} products</span><h3>Manual Valves</h3><p>${manual.slice(0, 6).map(p => p.name).join(', ')} and more.</p><span class="more">Explore &rarr;</span></a>
+      <a class="duo-card reveal" href="/products#automation"><span class="tag">${automation.length} products</span><h3>Valve Automation</h3><p>${automation.slice(0, 5).map(p => p.name).join(', ')} and more.</p><span class="more">Explore &rarr;</span></a>
+    </div>
+  </div></section>
+
+  <section class="specs"><div class="wrap">
+    <p class="eyebrow">Quality assurance</p>
+    <h2>Checked at every stage.</h2>
+    <p class="lead">Inspection is built into production, not added at the end.</p>
+    ${steps([
+      ['Material inspection', 'Raw material is bought only from approved suppliers and checked against its test certificate on arrival.'],
+      ['In-process control', 'Wax patterns, shells and castings are inspected at each stage of the casting process.'],
+      ['Dimensional checks', 'Machined parts are measured against drawings and the face-to-face and flange standards.'],
+      ['Pressure testing', 'Shell and seat tests to API 598, so every valve is leak-tested before dispatch.'],
+      ['Final inspection', 'Operation, marking, painting and documents are checked before packing and dispatch.'],
+    ], ' five')}
+  </div></section>
+  ${standards()}
+
   ${industries()}
   ${clients(s)}
-  <section><div class="wrap cta"><h2>Have a requirement?</h2><a class="btn btn-primary" href="/contact">Get a Quote &rarr;</a></div></section>`;
+
+  <section><div class="wrap">
+    <p class="eyebrow reveal">Where to find us</p>
+    <h2 class="reveal">Close to India's industrial belts.</h2>
+    <p class="lead reveal">Manufacturing in Rajkot, with sales and service offices in Boisar, Vapi and Ankleshwar.</p>
+    ${offices(s)}
+  </div></section>
+  <section class="paper"><div class="wrap cta"><h2>Have a valve requirement?</h2><a class="btn btn-primary" href="/contact">Get a Quote &rarr;</a></div></section>`;
+};
+
+const CASTING = [
+  ['Die / mould making', 'From an accurate drawing of the part, we make a metal die whose cavity matches the finished casting, with allowance for shrinkage.'],
+  ['Wax pattern making', 'Molten wax is injected into the die to produce an exact wax replica of the valve body or part.'],
+  ['Wax pattern tree', 'Patterns are checked with a vernier caliper, then joined to a central runner with sticky wax to form a "pattern tree".'],
+  ['Shell building', 'The tree is dipped in refractory ceramic slurry and coated with zircon sand, then dried. The cycle repeats until a thick, strong ceramic shell is built up.'],
+  ['Dewaxing', 'The dried shell goes into an autoclave, where the wax melts out at about 175 °C, leaving a hollow cavity in the exact shape of the part.'],
+  ['Shell firing', 'The empty shell is fired in a furnace to burn off any wax residue and to increase its strength and permeability.'],
+  ['Casting', 'The hot shell is placed on a sand bed and molten metal is poured into it, filling every detail of the cavity.'],
+  ['Ceramic removal', 'After cooling, a knock-out machine breaks away the ceramic shell to reveal the metal castings.'],
+  ['Finishing', 'Castings are cut from the runner and sent for fettling and finishing, with heat treatment and surface treatment where required.'],
+];
+const AFTER = [
+  ['Machining', 'Bodies, balls, discs and stems are machined to the drawing and the relevant end-connection standard.'],
+  ['Assembly', 'Seats, seals, packing and operators (lever, gear or actuator) are fitted and set.'],
+  ['Testing', 'Every valve is shell and seat tested, then function-checked before painting and marking.'],
+  ['Dispatch', 'Valves are packed with their documents and shipped to plants across India.'],
+];
+
+export const processPage = () => html`
+  ${pageHead('Manufacturing Process', 'How a Spiral valve is made.', 'Our valve bodies are produced by lost-wax investment casting, the process chosen for accurate, near-net-shape parts with excellent surface finish.')}
+  <section><div class="wrap split">
+    <div>
+      <p class="eyebrow reveal">Investment casting</p>
+      <h2 class="reveal">Why lost-wax casting?</h2>
+      <div class="prose reveal">
+        <p>Lost-wax (investment) casting is one of the oldest metal-forming methods and still one of the most precise. A wax replica of the part is coated in ceramic, the wax is melted out, and metal is poured into the cavity it leaves behind.</p>
+        <p>For valves this means bodies and parts with accurate dimensions, thin walls where needed, smooth flow passages and very little machining, in stainless steel, carbon steel and other alloys.</p>
+      </div>
+    </div>
+    <figure class="frame reveal"><img loading="lazy" src="/images/ball-valve-qtbwb0vc2rxs4zqz3forth4hspezg8vu1pguny4glk.webp" alt="Investment cast Spiral ball valve"><figcaption>Fig. 01 — Investment cast ball valve</figcaption></figure>
+  </div></section>
+
+  <section class="paper"><div class="wrap">
+    <p class="eyebrow reveal">How it works</p>
+    <h2 class="reveal">Nine steps from die to casting.</h2>
+    ${steps(CASTING)}
+  </div></section>
+
+  <section class="specs"><div class="wrap">
+    <p class="eyebrow">After casting</p>
+    <h2>From casting to finished valve.</h2>
+    ${steps(AFTER, ' cont')}
+  </div></section>
+
+  <section><div class="wrap">
+    <p class="eyebrow reveal">Advantages</p>
+    <h2 class="reveal">What investment casting gives you.</h2>
+    ${cards([
+      ['&#127919;', 'Precision', 'Reproduces even minute details of the pattern, with tight dimensional tolerances.'],
+      ['&#129513;', 'Complex shapes', 'Makes internal passages and shapes other casting methods cannot easily produce.'],
+      ['&#9881;', 'Near-net shape', 'Less machining and material waste, so quality valves at a competitive price.'],
+      ['&#128297;', 'Any alloy', 'Works with stainless steels, carbon steels and special alloys to suit your process media.'],
+    ])}
+  </div></section>
+  <section class="paper"><div class="wrap cta"><h2>Need valves built to your specification?</h2><a class="btn btn-primary" href="/contact">Get a Quote &rarr;</a></div></section>`;
 
 export const contactPage = ({ s, form }) => html`
   ${pageHead('Contact Us', 'Describe your buying requirement.', 'Send us your valve requirement or call your nearest office.')}
