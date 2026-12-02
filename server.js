@@ -131,7 +131,7 @@ export function createApp(db, { notify = smtpNotifier() } = {}) {
   app.get('/privacy', (req, res) => page(res, { title: 'Privacy Policy', path: '/privacy', body: V.privacyPage({ s: settings() }) }));
 
   app.get('/about', (req, res) => page(res, { title: 'About Us', path: '/about', description: 'India Valves Automation Pvt Ltd makes Spiral manual and automated industrial valves at its Rajkot plant: investment casting, machining, assembly and pressure testing under one roof.', body: V.aboutPage({ s: settings(), manual: products('manual'), automation: products('automation') }) }));
-  app.get('/process', (req, res) => page(res, { title: 'Manufacturing Process: Lost-Wax Investment Casting', path: '/process', description: 'How Spiral valves are made: the 9-step lost-wax investment casting process, then machining, assembly, pressure testing and dispatch.', body: V.processPage() }));
+  app.get('/manufacturing-process', (req, res) => page(res, { title: 'Manufacturing Process: Lost-Wax Investment Casting', path: '/manufacturing-process', description: 'How Spiral valves are made: the 9-step lost-wax investment casting process, then machining, assembly, pressure testing and dispatch.', body: V.processPage() }));
 
   const contact = (res, form, status) => page(res, { title: 'Contact Us', path: '/contact', body: V.contactPage({ s: settings(), form }) }, status);
   app.get('/contact', (req, res) => contact(res, V.enquiryForm({ sent: req.query.sent, product: req.query.product })));
@@ -155,7 +155,7 @@ export function createApp(db, { notify = smtpNotifier() } = {}) {
   app.get('/robots.txt', (req, res) => res.type('text').send(process.env.NOINDEX ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nDisallow: /admin\nSitemap: ${siteUrl(req)}/sitemap.xml\n`));
   app.get('/sitemap.xml', (req, res) => {
     const base = siteUrl(req);
-    const urls = ['/', '/products', '/blog', '/about', '/process', '/contact', '/privacy',
+    const urls = ['/', '/products', '/blog', '/about', '/manufacturing-process', '/contact', '/privacy',
       ...db.prepare('SELECT slug FROM products').all().map(p => '/products/' + p.slug),
       ...publishedPosts().map(p => '/blog/' + p.slug)];
     res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${V.esc(base + u)}</loc></url>`).join('')}</urlset>`);
@@ -163,7 +163,7 @@ export function createApp(db, { notify = smtpNotifier() } = {}) {
 
   // 301s from the old WordPress URLs (/ball-valve/, /contact-us/ …) so existing Google rankings carry over.
   const LEGACY = {
-    'about-spiral': '/about', 'contact-us': '/contact','privacy-policy': '/privacy',
+    'about-spiral': '/about', 'contact-us': '/contact', 'process': '/manufacturing-process', 'privacy-policy': '/privacy',
     'pistan-valve': '/products/piston-valve',
     'pneumatically-actuator-pharma-butterfly-valve': '/products/pneumatic-actuator-pharma-butterfly-valve',
   };

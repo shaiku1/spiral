@@ -204,8 +204,9 @@ th,td{text-align:left;padding:13px 0;vertical-align:top}
 /* clients */
 .clients{padding:56px 0;background:var(--paper);border-block:1px solid var(--line);overflow:hidden}
 .clients p{text-align:center;font:400 .75rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--steel);margin-bottom:28px}
-.marquee{display:flex;gap:64px;width:max-content;animation:scroll 45s linear infinite}
-.marquee span{font:700 1.5rem "Space Grotesk",sans-serif;color:#97a3b1;white-space:nowrap;letter-spacing:-.01em}
+.marquee{display:flex;gap:64px;width:max-content;animation:scroll 90s linear infinite;align-items:center}
+.marquee img{height:56px;width:auto;max-width:160px;object-fit:contain;filter:grayscale(1);opacity:.7;transition:filter .2s,opacity .2s}
+.marquee img:hover{filter:none;opacity:1}
 .clients:hover .marquee{animation-play-state:paused}
 @keyframes scroll{to{transform:translateX(-50%)}}
 
@@ -244,12 +245,6 @@ th,td{text-align:left;padding:13px 0;vertical-align:top}
 .duo-card p{color:#aebbcc}
 .duo-card .more{display:inline-block;margin-top:16px;color:var(--accent);font-weight:600}
 @media(max-width:860px){.split,.duo{grid-template-columns:1fr;gap:32px}}
-.logos{list-style:none;padding:0;margin-top:44px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-@media(min-width:861px){.logos{grid-template-columns:repeat(6,1fr)}}
-.logos li{background:#fff;border:1px solid var(--line);border-radius:var(--radius);height:96px;display:grid;place-items:center;padding:14px;transition:border-color .2s,transform .2s}
-.logos li:hover{border-color:var(--accent);transform:translateY(-2px)}
-.logos img{max-width:100%;max-height:64px;object-fit:contain;filter:grayscale(1);opacity:.75;transition:filter .2s,opacity .2s}
-.logos li:hover img{filter:none;opacity:1}
 
 /* forms */
 form{display:grid;gap:14px}

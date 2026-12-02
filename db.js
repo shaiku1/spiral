@@ -57,7 +57,6 @@ const SETTINGS = {
     'Ankleshwar Office | Shop No. G-21, Jivandeep Arcade, Near Asian Paints Chowkdi, GIDC, Ankleshwar 393002 | +91 93130 36313',
     'Rajkot Plant | Plot No. D-1, Survey No. 334/P2, Samruddhi-5, Village Ribda, Tal. Gondal, Dist. Rajkot 360311 | +91 99041 77886',
   ].join('\n'),
-  clients: 'Tata Projects, NPCIL, Adani, Grasim, Pidilite, DCM Shriram, Wipro Water, Aarti, Hikal, AM/NS India, Owens-Corning, GNAL, Gulbrandsen, Alivus Life Sciences, Finorchem, Champion',
   linkedin: 'https://www.linkedin.com/company/spiral-valve/',
   facebook: 'https://www.facebook.com/indiavalves',
   instagram: 'https://www.instagram.com/indiavalvesandautomation/',

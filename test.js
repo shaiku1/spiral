@@ -78,13 +78,13 @@ test('html`` escapes values', () => {
 });
 
 test('public pages render', async () => {
-  for (const p of ['/', '/products', '/products/ball-valve', '/products/globe-valves', '/blog', '/about', '/process', '/contact', '/sitemap.xml', '/robots.txt']) {
+  for (const p of ['/', '/products', '/products/ball-valve', '/products/globe-valves', '/blog', '/about', '/manufacturing-process', '/contact', '/sitemap.xml', '/robots.txt']) {
     const r = await go(p);
     assert.equal(r.status, 200, p);
   }
   assert.match(await (await go('/products/ball-valve')).text(), /ISO 17292/);
   assert.equal((await go('/products/nope')).status, 404);
-  const proc = await (await go('/process/')).text(); // old WordPress URL now serves the page itself
+  const proc = await (await go('/manufacturing-process')).text();
   assert.equal(proc.match(/<ol class="steps">.*?<\/ol>/s)[0].match(/<li/g).length, 9);
   assert.match(await (await go('/about')).text(), /Vision, mission and values/);
 
@@ -109,7 +109,7 @@ test('enquiry validation and storage', async () => {
 
 test('old WordPress URLs 301 to new pages', async () => {
   for (const [from, to] of [['/ball-valve/', '/products/ball-valve'], ['/gate-valve', '/products/gate-valve'], ['/contact-us/', '/contact'],
-    ['/about-spiral/', '/about'], ['/pistan-valve/', '/products/piston-valve'], ['/privacy-policy/', '/privacy'],
+    ['/about-spiral/', '/about'], ['/process/', '/manufacturing-process'], ['/pistan-valve/', '/products/piston-valve'], ['/privacy-policy/', '/privacy'],
     ['/pneumatically-actuator-pharma-butterfly-valve/', '/products/pneumatic-actuator-pharma-butterfly-valve']]) {
     const r = await go(from);
     assert.equal(r.status, 301, from);

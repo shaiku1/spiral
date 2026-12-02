@@ -92,7 +92,7 @@ export const productDesc = p => p.summary
   || `${p.name} manufacturer and supplier in India. Spiral ${p.category === 'manual' ? 'manual' : 'automated'} industrial valves by India Valves Automation Pvt Ltd for pharma, chemical and process industries. Request a quote.`;
 
 export function layout({ title, description, s, body, path = '/', base, canonical, image, type = 'website', jsonld = [], noindex, navProducts = [] }) {
-  const nav = [['/products', 'Products'], ['/blog', 'Blog'], ['/about', 'About'], ['/process', 'Process'], ['/contact', 'Contact']];
+  const nav = [['/products', 'Products'], ['/blog', 'Blog'], ['/about', 'About'], ['/manufacturing-process', 'Process'], ['/contact', 'Contact']];
   const fullTitle = title ? `${title} | Spiral Valve` : 'Spiral Valve | Manual & Automation Valve Manufacturer in India';
   const desc = description || s.hero_text;
   return html`<!doctype html>
@@ -137,7 +137,7 @@ ${jsonld.map(ld)}
       <p>Manual and automated industrial valves by India Valves Automation Pvt Ltd. Manufactured in Rajkot, supplied across India.</p>
     </div>
     <div><h3>Products</h3><a href="/products#manual">Manual Valves</a><a href="/products#automation">Valve Automation</a><a href="/products/ball-valve">Ball Valve</a><a href="/products/actuator-ball-valve">Actuator Ball Valve</a></div>
-    <div><h3>Company</h3><a href="/about">About Us</a><a href="/process">Manufacturing Process</a><a href="/blog">Blog</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a></div>
+    <div><h3>Company</h3><a href="/about">About Us</a><a href="/manufacturing-process">Manufacturing Process</a><a href="/blog">Blog</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a></div>
     <div><h3>Contact</h3>
       ${s.phone && html`<a href="${tel(s.phone)}">${s.phone}</a>`}
       ${s.email && html`<a href="mailto:${s.email}">${s.email}</a>`}
@@ -175,12 +175,9 @@ const industries = () => html`<section id="industries"><div class="wrap">
   <ul class="ind">${INDUSTRIES.map((n, i) => html`<li class="reveal" data-n="${String(i + 1).padStart(2, '0')}">${n}</li>`)}</ul>
 </div></section>`;
 
-const clients = s => {
-  const list = s.clients.split(',').map(c => c.trim()).filter(Boolean);
-  return list.length ? html`<div class="clients"><p>Supplying leading names across Indian industry</p>
-    <p class="sr-only">${list.join(', ')}</p>
-    <div class="marquee" aria-hidden="true">${[...list, ...list].map(c => html`<span>${c}</span>`)}</div></div>` : '';
-};
+const clients = () => html`<div class="clients"><p>Supplying leading names across Indian industry</p>
+  <p class="sr-only">${CLIENT_LOGOS.map(([, n]) => n).join(', ')}</p>
+  <div class="marquee" aria-hidden="true">${[...CLIENT_LOGOS, ...CLIENT_LOGOS].map(([f, n]) => html`<img src="/images/clients/${f}" alt="" title="${n}">`)}</div></div>`;
 
 const quality = () => html`<section id="about"><div class="wrap">
   <p class="eyebrow reveal">About Spiral</p>
@@ -273,7 +270,7 @@ export function home({ s, featured, manual, automation, ballSpecs, posts }) {
   </div></section>` : ''}
 
   ${industries()}
-  ${clients(s)}
+  ${clients()}
   ${quality()}
 
   ${posts.length ? html`<section class="paper"><div class="wrap">
@@ -397,7 +394,7 @@ export const aboutPage = ({ s, manual, automation }) => {
         <p>Every valve starts with premium raw material from proven suppliers. It is cast in-house by the lost-wax investment casting process, machined, assembled and tested under rigid quality control at every stage, so it meets or exceeds the specification our customer asked for.</p>
         <p>We stand for quality, reliability and a long-term commitment to our customers, and we strive for perfection in our products, our processes, our service and our relationships.</p>
       </div>
-      <p class="reveal"><a class="btn btn-line" href="/process">See our manufacturing process &rarr;</a></p>
+      <p class="reveal"><a class="btn btn-line" href="/manufacturing-process">See our manufacturing process &rarr;</a></p>
     </div>
     <figure class="frame reveal"><img loading="lazy" src="/images/actuator-ball-valve-spiral-make.webp" alt="Spiral pneumatic actuated ball valves in four sizes" width="750" height="500"><figcaption>Fig. 01 — Spiral actuated ball valves</figcaption></figure>
   </div></section>
@@ -444,11 +441,7 @@ export const aboutPage = ({ s, manual, automation }) => {
 
   ${industries()}
 
-  <section class="paper"><div class="wrap">
-    <p class="eyebrow reveal">Our clients</p>
-    <h2 class="reveal">Trusted by leading names in Indian industry.</h2>
-    <ul class="logos">${CLIENT_LOGOS.map(([f, n]) => html`<li class="reveal"><img loading="lazy" src="/images/clients/${f}" alt="${n}" title="${n}"></li>`)}</ul>
-  </div></section>
+  ${clients()}
 
   <section><div class="wrap">
     <p class="eyebrow reveal">Where to find us</p>
@@ -653,7 +646,7 @@ export const postForm = ({ p = {}, error }) => html`<div class="bar"><h1>${p.id 
 export const SETTING_FIELDS = [
   ['hero_title', 'Home headline'], ['hero_text', 'Home sub-headline', 3],
   ['phone', 'Main phone'], ['whatsapp', 'WhatsApp number (digits with country code, e.g. 917798321414)'], ['email', 'Public email'],
-  ['offices', 'Offices (one per line: Name | Address | Phone)', 6], ['clients', 'Clients (comma separated)', 3],
+  ['offices', 'Offices (one per line: Name | Address | Phone)', 6],
   ['linkedin', 'LinkedIn URL'], ['facebook', 'Facebook URL'], ['instagram', 'Instagram URL'],
   ['google_site_verification', 'Google Search Console verification code (the content="…" value only)'],
 ];
