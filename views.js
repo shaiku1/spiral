@@ -6,7 +6,23 @@ const render = v => v == null || v === false ? '' : Array.isArray(v) ? v.map(ren
 export const html = (str, ...vals) => new Raw(str.reduce((out, s, i) => out + render(vals[i - 1]) + s));
 
 const tel = p => 'tel:' + String(p).replace(/[^\d+]/g, '');
-export const parseSpecs = t => t.split('\n').map(l => l.split(/:(.*)/s)).filter(([k, v]) => k.trim() && v).map(([k, v]) => [k.trim(), v.trim()]);
+// Specs text -> [{ title, image, rows: [[label, value]] }]. "## Title | /image" starts a new table.
+export function parseSpecs(t) {
+  const groups = [];
+  let g;
+  for (const line of String(t).split('\n').map(l => l.trim())) {
+    if (line.startsWith('## ')) {
+      const [title, image = ''] = line.slice(3).split('|').map(x => x.trim());
+      groups.push(g = { title, image, rows: [] });
+      continue;
+    }
+    const m = /^([^:]+):(.+)$/.exec(line);
+    if (!m || !m[2].trim()) continue;
+    if (!g) groups.push(g = { title: '', image: '', rows: [] });
+    g.rows.push([m[1].trim(), m[2].trim()]);
+  }
+  return groups.filter(x => x.rows.length);
+}
 export const parseOffices = t => t.split('\n').map(l => l.split('|').map(x => x.trim())).filter(o => o[0]);
 const paras = t => t.split(/\n\s*\n/).filter(p => p.trim()).map(p => html`<p>${p.trim()}</p>`);
 
@@ -277,9 +293,20 @@ export const productPage = ({ p, specs, related, s }) => html`
       </div>
     </div>
   </div></section>
-  ${(p.description || specs.length) ? html`<section><div class="wrap prose">
-    ${p.description && paras(p.description)}
-    ${specs.length ? html`<h2>Specifications</h2><table class="spec-table">${specs.map(([k, v]) => html`<tr><th scope="row">${k}</th><td>${v}</td></tr>`)}</table>` : ''}
+  ${p.description ? html`<section class="intro"><div class="wrap prose">
+    <p class="eyebrow">Overview</p>
+    ${paras(p.description)}
+  </div></section>` : ''}
+  ${specs.length ? html`<section class="spec-sec"><div class="wrap">
+    <p class="eyebrow">Technical data</p>
+    <h2>Technical specifications</h2>
+    ${specs.filter(g => g.title).length > 1 ? html`<ul class="chips spec-nav">${specs.map((g, i) => g.title && html`<li><a href="#v${i + 1}">${g.title}</a></li>`)}</ul>` : ''}
+    ${specs.map((g, i) => html`<div class="variant${g.image ? ' has-img' : ''}" id="v${i + 1}">
+      ${g.image && html`<figure class="frame variant-img">${img(g.image, g.title || p.name)}<figcaption>Fig. ${i + 1} — ${g.title || p.name}</figcaption></figure>`}
+      <div>${g.title && html`<h3>${g.title}</h3>`}
+        <table class="spec-table">${g.rows.map(([k, v]) => html`<tr><th scope="row">${k}</th><td>${v}</td></tr>`)}</table>
+      </div>
+    </div>`)}
   </div></section>` : ''}
   ${related.length ? html`<section class="paper"><div class="wrap"><h2>Related products</h2><div class="cards">${related.map(productCard)}</div></div></section>` : ''}
   <section class="contact" id="enquire"><div class="wrap">
@@ -424,7 +451,7 @@ export const productForm = ({ p = {}, error }) => html`<div class="bar"><h1>${p.
     </div>
     <label>Short summary <small>(shown on cards)</small><textarea name="summary" rows="2" maxlength="300">${p.summary || ''}</textarea></label>
     <label>Description <small>(blank line = new paragraph)</small><textarea name="description" rows="6">${p.description || ''}</textarea></label>
-    <label>Specifications <small>(one per line, "Label: value")</small><textarea name="specs" rows="8" placeholder="Body: ASTM A216 WCB&#10;Class: 150 #">${p.specs || ''}</textarea></label>
+    <label>Specifications <small>(one per line, "Label: value". Start a variant table with "## Variant name" or "## Variant name | /images/products/photo.png")</small><textarea name="specs" rows="14" placeholder="## Gate Valve 150 / 300 #&#10;Body: ASTM A216 WCB&#10;Class: 150 #">${p.specs || ''}</textarea></label>
     ${imageField(p.image)}
     <label class="check"><input type="checkbox" name="featured" value="1"${p.featured ? html` checked` : ''}> Feature on home page</label>
     <button class="btn btn-primary">Save product</button>

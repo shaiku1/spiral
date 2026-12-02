@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
+import { PRODUCTS, OLD_SEED } from './products-data.js';
 
 export function hashPassword(pw) {
   const salt = randomBytes(16).toString('hex');
@@ -62,39 +63,22 @@ const SETTINGS = {
   google_site_verification: '',
 };
 
-const BALL_SPECS = `Body: ASTM A216 Gr. WCB / A351 Gr. CF8 / CF8M / CF3M
-Ball: SS 304 / SS 316 / SS 316L
-Seat & seal: PTFE
-Stem: SS 410 / SS 304 / SS 316
-Gland packing: PTFE
-Class: ASA 150 / ASA 300 #
-Lever: MS zinc plated / stainless steel
-Design & mfg.: ISO 17292 / BS 5351 / ASME B16.34
-Testing: API 598 / BS 6755
-Face to face: ASME B16.10
-End connections: ASME B16.5 flanged; BSP / BSPT / NPT / socket weld (threaded type)
-On request: Fire-safe design, extended spindle, anti-static stem, GFT / CFT seats`;
-
-// [name, category, summary, image, featured]
-const PRODUCTS = [
-  ['Actuator Ball Valve', 'automation', 'Electric, pneumatic or hydraulic actuation for remote and automated control of process lines.', '/images/actuator-ball-valve-spiral-make.webp', 1],
-  ['Ball Valve', 'manual', 'A quarter-turn valve with a reliable, tight shutoff. Lever or gear operated, flanged or threaded.', '/images/BALL-VALVE-LEVER-GEAR.png', 1],
-  ['Teflon Lined Valve', 'manual', 'PTFE-lined wetted parts that resist chemical corrosion, for aggressive and high-purity fluids.', '/images/image_2023-10-22_190926180.png', 1],
-  ['Jacketed Ball Valve', 'manual', 'A heating or cooling jacket around the body keeps viscous or sensitive media at the right temperature.', '/images/image_2023-10-22_191924743.png', 1],
-  ['Flush Bottom Valve', 'manual', 'The seat sits flush with the tank bottom for complete, residue-free drainage.', '/images/image_2023-10-22_191202738.png', 1],
-  ['Gate Valve', 'manual', 'Linear-motion on/off control with minimal pressure drop, suited to water and utility lines.', '/images/image_2023-10-23_210007279.png', 1],
-  ...['Globe Valves', 'Non Return Valve', 'Butterfly Valve', 'Strainers', 'Tube Glass', 'Piston Valve', 'Pharma Valve', 'Other Valves'].map(n => [n, 'manual', '', '', 0]),
-  ...['Actuator Butterfly Valve', 'Actuator Spherical Disc Valve', 'Electrical Motorized Valves', 'Control Valve', 'Angle Type Control Valve', 'Pneumatic Actuator Pharma Butterfly Valve'].map(n => [n, 'automation', '', '', 0]),
-];
-
 function seed(db) {
   const setSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
   for (const [k, v] of Object.entries(SETTINGS)) setSetting.run(k, v);
 
   if (!db.prepare('SELECT 1 FROM products LIMIT 1').get()) {
-    const ins = db.prepare('INSERT INTO products (slug, name, category, summary, specs, image, featured, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-    PRODUCTS.forEach(([name, cat, summary, image, featured], i) =>
-      ins.run(slugify(name), name, cat, summary, name === 'Ball Valve' ? BALL_SPECS : '', image, featured, i));
+    const ins = db.prepare('INSERT INTO products (slug, name, category, summary, description, specs, image, featured, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    PRODUCTS.forEach((p, i) => ins.run(slugify(p.name), p.name, p.category, p.summary, p.description, p.specs, p.image, p.featured || 0, i));
+  } else {
+    // Existing databases: fill catalogue fields that are still empty or hold an old seed value; never overwrite admin edits.
+    const get = db.prepare('SELECT * FROM products WHERE slug = ?');
+    for (const p of PRODUCTS) {
+      const cur = get.get(slugify(p.name));
+      if (!cur) continue;
+      for (const f of ['summary', 'description', 'specs', 'image'])
+        if (!cur[f] || OLD_SEED[f]?.includes(cur[f])) db.prepare(`UPDATE products SET ${f} = ? WHERE id = ?`).run(p[f], cur.id);
+    }
   }
 
   if (!db.prepare('SELECT 1 FROM users LIMIT 1').get()) {

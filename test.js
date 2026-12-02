@@ -22,6 +22,39 @@ before(async () => {
 });
 after(() => server.close());
 
+test('parseSpecs reads variant tables', async () => {
+  const { parseSpecs } = await import('./views.js');
+  assert.deepEqual(parseSpecs('Body: WCB\nnot a row\nNote: a: b'), [{ title: '', image: '', rows: [['Body', 'WCB'], ['Note', 'a: b']] }]);
+  assert.deepEqual(parseSpecs('## A | /x.png\nBody: SS\n## B\nSize: 25 mm\n## Empty'), [
+    { title: 'A', image: '/x.png', rows: [['Body', 'SS']] },
+    { title: 'B', image: '', rows: [['Size', '25 mm']] },
+  ]);
+});
+
+test('every seeded product has summary, description and specs', () => {
+  for (const p of db.prepare('SELECT * FROM products').all()) {
+    assert.ok(p.summary && p.description && p.specs && p.image, p.slug);
+  }
+});
+
+test('existing databases get catalogue backfilled without losing admin edits', async () => {
+  const { OLD_SEED } = await import('./products-data.js');
+  const { tmpdir } = await import('node:os');
+  const { rmSync } = await import('node:fs');
+  const f = `${tmpdir()}/spiral-backfill-${process.pid}.db`;
+  let d = openDb(f);
+  d.prepare("UPDATE products SET specs = '', summary = 'Admin wrote this' WHERE slug = 'globe-valves'").run();
+  d.prepare("UPDATE products SET specs = ? WHERE slug = 'ball-valve'").run(OLD_SEED.specs[0]);
+  d.close();
+  d = openDb(f);
+  const globe = d.prepare("SELECT * FROM products WHERE slug = 'globe-valves'").get();
+  assert.match(globe.specs, /ND-40/);
+  assert.equal(globe.summary, 'Admin wrote this');
+  assert.match(d.prepare("SELECT specs FROM products WHERE slug = 'ball-valve'").get().specs, /Threaded Type/);
+  d.close();
+  for (const x of ['', '-wal', '-shm']) rmSync(f + x, { force: true });
+});
+
 test('html`` escapes values', () => {
   assert.equal(String(html`<p>${'<script>"x"</script>'}</p>`), '<p>&lt;script&gt;&quot;x&quot;&lt;/script&gt;</p>');
   assert.equal(String(html`<p>${html`<b>ok</b>`}${null}${false}</p>`), '<p><b>ok</b></p>');
@@ -75,8 +108,10 @@ test('SEO tags and structured data', async () => {
   assert.deepEqual(lds(prod).map(x => x['@type']), ['Organization', 'Product', 'BreadcrumbList']);
   assert.equal(lds(prod)[0].location.length, 4);
 
-  const empty = await (await go('/products/globe-valves')).text(); // no summary: fallback description
-  assert.match(empty, /<meta name="description" content="Globe Valves manufacturer and supplier in India/);
+  db.prepare("INSERT INTO products (slug, name, category) VALUES ('bare-valve', 'Bare Valve', 'manual')").run();
+  const empty = await (await go('/products/bare-valve')).text(); // no summary: fallback description
+  assert.match(empty, /<meta name="description" content="Bare Valve manufacturer and supplier in India/);
+  db.prepare("DELETE FROM products WHERE slug = 'bare-valve'").run();
 
   assert.match(await (await go('/contact?sent=1')).text(), new RegExp(`<link rel="canonical" href="${base}/contact">`));
   assert.match(await (await go('/nope')).text(), /<meta name="robots" content="noindex">/);

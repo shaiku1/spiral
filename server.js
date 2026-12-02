@@ -102,7 +102,7 @@ export function createApp(db, { notify = smtpNotifier() } = {}) {
       path: '/', body: V.home({
         s: settings(), manual: products('manual'), automation: products('automation'),
         featured: db.prepare('SELECT * FROM products WHERE featured = 1 ORDER BY sort, name').all(),
-        ballSpecs: ball ? V.parseSpecs(ball.specs) : [], posts: publishedPosts(3),
+        ballSpecs: ball ? V.parseSpecs(ball.specs)[0]?.rows || [] : [], posts: publishedPosts(3),
       }),
     });
   });
