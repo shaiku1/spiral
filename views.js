@@ -1,3 +1,9 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+// Content hash on asset URLs so browsers drop their cached copy after every deploy.
+const ASSET_V = createHash('sha1').update(readFileSync(new URL('./public/style.css', import.meta.url))).update(readFileSync(new URL('./public/site.js', import.meta.url))).digest('hex').slice(0, 8);
+
 // Tagged template that escapes every interpolated value unless it is already html``.
 class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -109,7 +115,7 @@ ${jsonld.map(ld)}
 <link rel="icon" href="/images/spiral-logo-1.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=${ASSET_V}">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap nav" aria-label="Main">
@@ -149,7 +155,7 @@ ${jsonld.map(ld)}
   </div>
 </footer>
 ${s.whatsapp && html`<a class="wa" href="https://wa.me/${s.whatsapp}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg></a>`}
-<script src="/site.js" defer></script>
+<script src="/site.js?v=${ASSET_V}" defer></script>
 </body></html>`;
 }
 
@@ -386,7 +392,7 @@ export function adminLayout({ title, body, path, msg, user }) {
   const nav = [['/admin', 'Dashboard'], ['/admin/enquiries', 'Enquiries'], ['/admin/products', 'Products'], ['/admin/posts', 'Blog'], ['/admin/settings', 'Settings'], ['/admin/password', 'Password']];
   return html`<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>${title} | Spiral Admin</title><link rel="stylesheet" href="/style.css"></head>
+<title>${title} | Spiral Admin</title><link rel="stylesheet" href="/style.css?v=${ASSET_V}"></head>
 <body class="admin">
 ${user ? html`<aside class="side">
   <a href="/" class="brand" target="_blank">Spiral Valve &#8599;</a>
@@ -397,7 +403,7 @@ ${user ? html`<aside class="side">
   ${msg && html`<p class="flash" role="status">${msg}</p>`}
   ${body}
 </main>
-<script src="/site.js" defer></script></body></html>`;
+<script src="/site.js?v=${ASSET_V}" defer></script></body></html>`;
 }
 
 export const loginPage = ({ error }) => html`<form method="post" class="box login">
