@@ -34,6 +34,13 @@ test('public pages render', async () => {
   }
   assert.match(await (await go('/products/ball-valve')).text(), /ISO 17292/);
   assert.equal((await go('/products/nope')).status, 404);
+
+  // nav flyouts list every product under its category, in admin sort order
+  const nav = (await (await go('/about')).text()).match(/<ul class="sub">.*?<\/ul>\s*<\/li>\s*<\/ul>/s)[0];
+  const [manual, auto] = [...nav.matchAll(/<ul class="sub2">(.*?)<\/ul>/gs)].map(m => [...m[1].matchAll(/href="\/products\/([^"]+)"/g)].map(x => x[1]));
+  assert.deepEqual(manual, db.prepare("SELECT slug FROM products WHERE category = 'manual' ORDER BY sort, name").all().map(r => r.slug));
+  assert.deepEqual(auto, db.prepare("SELECT slug FROM products WHERE category = 'automation' ORDER BY sort, name").all().map(r => r.slug));
+  assert.equal(manual[0], 'ball-valve'); assert.equal(auto[0], 'actuator-ball-valve');
 });
 
 test('enquiry validation and storage', async () => {

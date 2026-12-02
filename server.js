@@ -32,7 +32,8 @@ export function createApp(db, { notify = smtpNotifier() } = {}) {
   const settings = () => Object.fromEntries(db.prepare('SELECT key, value FROM settings').all().map(r => [r.key, r.value]));
   const page = (res, opts, status = 200) => {
     const base = siteUrl(res.req);
-    res.status(status).send(String(V.layout({ s: settings(), base, canonical: base + res.req.path, ...opts })));
+    const navProducts = db.prepare('SELECT name, slug, category FROM products ORDER BY sort, name').all();
+    res.status(status).send(String(V.layout({ s: settings(), base, canonical: base + res.req.path, navProducts, ...opts })));
   };
   const admin = (req, res, title, body, status = 200) =>
     res.status(status).send(String(V.adminLayout({ title, body, path: req.path, msg: req.query.ok, user: req.user })));

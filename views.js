@@ -57,7 +57,7 @@ export const postLd = (p, base) => ({
 export const productDesc = p => p.summary
   || `${p.name} manufacturer and supplier in India. Spiral ${p.category === 'manual' ? 'manual' : 'automated'} industrial valves by India Valves Automation Pvt Ltd for pharma, chemical and process industries. Request a quote.`;
 
-export function layout({ title, description, s, body, path = '/', base, canonical, image, type = 'website', jsonld = [], noindex }) {
+export function layout({ title, description, s, body, path = '/', base, canonical, image, type = 'website', jsonld = [], noindex, navProducts = [] }) {
   const nav = [['/products', 'Products'], ['/blog', 'Blog'], ['/about', 'About'], ['/contact', 'Contact']];
   const fullTitle = title ? `${title} | Spiral Valve` : 'Spiral Valve | Manual & Automation Valve Manufacturer in India';
   const desc = description || s.hero_text;
@@ -88,9 +88,10 @@ ${jsonld.map(ld)}
   <a href="/"><img src="/images/spiral-logo-1.png" alt="Spiral Valve home" width="140" height="44"></a>
   <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu">&#9776;</button>
   <ul id="menu">${nav.map(([h, l]) => html`<li${h === '/products' ? html` class="has-sub"` : ''}><a href="${h}"${path.startsWith(h) ? html` aria-current="page"` : ''}>${l}</a>${h === '/products' ? html`
-    <ul class="sub">
-      <li><a href="/products#manual">Manual Valves<small>Ball, gate, globe, PTFE lined, flush bottom &amp; more</small></a></li>
-      <li><a href="/products#automation">Valve Automation<small>Actuated, motorized &amp; control valves</small></a></li>
+    <ul class="sub">${[['manual', 'Manual Valves'], ['automation', 'Valve Automation']].map(([cat, label]) => html`
+      <li class="has-sub2"><a href="/products#${cat}">${label}</a>
+        <ul class="sub2">${navProducts.filter(p => p.category === cat).map(p => html`<li><a href="/products/${p.slug}">${p.name}</a></li>`)}</ul>
+      </li>`)}
     </ul>` : ''}</li>`)}</ul>
   <a class="btn btn-primary" href="/contact">Get a Quote</a>
 </nav></header>
