@@ -118,6 +118,14 @@ ${jsonld.map(ld)}
 <link rel="stylesheet" href="/style.css?v=${ASSET_V}">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><div class="wrap">
+  <span class="tb-loc">Plant: <a href="/locations/rajkot">Rajkot</a> &middot; Offices: ${LOCATIONS.filter(l => l.slug !== 'rajkot').map((l, i) => html`${i ? ' · ' : ''}<a href="/locations/${l.slug}">${l.city}</a>`)}</span>
+  <span class="tb-contact">
+    ${s.phone && html`<a href="${tel(s.phone)}">&#9742; ${s.phone}</a>`}
+    ${s.email && html`<a href="mailto:${s.email}">&#9993; ${s.email}</a>`}
+    ${s.whatsapp && html`<a href="https://wa.me/${s.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>`}
+  </span>
+</div></div>
 <header><nav class="wrap nav" aria-label="Main">
   <a href="/"><img src="/images/spiral-logo-1.png" alt="Spiral Valve home" width="140" height="44"></a>
   <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu">&#9776;</button>
@@ -137,6 +145,7 @@ ${jsonld.map(ld)}
       <p>Manual and automated industrial valves by India Valves Automation Pvt Ltd. Manufactured in Rajkot, supplied across India.</p>
     </div>
     <div><h3>Products</h3><a href="/products#manual">Manual Valves</a><a href="/products#automation">Valve Automation</a><a href="/products/ball-valve">Ball Valve</a><a href="/products/actuator-ball-valve">Actuator Ball Valve</a></div>
+    <div><h3>Locations</h3>${LOCATIONS.map(l => html`<a href="/locations/${l.slug}">Valves in ${l.city}</a>`)}</div>
     <div><h3>Company</h3><a href="/about">About Us</a><a href="/manufacturing-process">Manufacturing Process</a><a href="/blog">Blog</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a></div>
     <div><h3>Contact</h3>
       ${s.phone && html`<a href="${tel(s.phone)}">${s.phone}</a>`}
@@ -284,9 +293,71 @@ export function home({ s, featured, manual, automation, ballSpecs, posts }) {
 export const pageHead = (eyebrow, title, lead) => html`<section class="page-head"><div class="wrap">
   <p class="eyebrow">${eyebrow}</p><h1>${title}</h1>${lead && html`<p class="lead">${lead}</p>`}</div></section>`;
 
+// Local landing pages, one per real office/plant. `office` matches the start of the office name in Settings → Offices.
+export const LOCATIONS = [
+  { slug: 'rajkot', city: 'Rajkot', office: 'Rajkot', role: 'Manufacturing plant',
+    intro: 'Our manufacturing plant at Village Ribda, Gondal (Dist. Rajkot) is where Spiral valves are cast, machined, assembled and tested. Customers across Saurashtra buy direct from the factory, with short lead times and easy plant visits for inspection.',
+    areas: ['Rajkot', 'Gondal', 'Shapar-Veraval', 'Morbi', 'Jamnagar', 'Bhavnagar'],
+    industries: ['Engineering & foundries', 'Ceramics', 'Refinery & petrochemical', 'Chemical', 'Food & dairy'] },
+  { slug: 'vapi', city: 'Vapi', office: 'Vapi', role: 'Sales & service office',
+    intro: 'Our Vapi office, near VIA Hall at GIDC Char Rasta, serves chemical, dye-intermediate, pharma and paper plants in Vapi GIDC and the surrounding industrial belt with fast quotes, stock support and site visits.',
+    areas: ['Vapi GIDC', 'Sarigam', 'Umbergaon', 'Valsad', 'Daman', 'Silvassa'],
+    industries: ['Chemical & dyes', 'Pharmaceutical', 'Paper', 'Plastics', 'Textile & process'] },
+  { slug: 'ankleshwar', city: 'Ankleshwar', office: 'Ankleshwar', role: 'Sales & service office',
+    intro: 'Our Ankleshwar office, near Asian Paints Chowkdi in GIDC, supports chemical, agrochemical and pharma plants in Ankleshwar, Panoli, Jhagadia and Dahej with PTFE lined, jacketed and automated valves.',
+    areas: ['Ankleshwar GIDC', 'Panoli', 'Jhagadia', 'Dahej', 'Bharuch', 'Vadodara'],
+    industries: ['Chemical', 'Agrochemical', 'Pharmaceutical', 'Petrochemical', 'Paints & coatings'] },
+  { slug: 'boisar', city: 'Boisar', office: 'Boisar', role: 'Sales & service office',
+    intro: 'Our Boisar office, on Navapura Road, serves pharma, chemical and steel units in Tarapur MIDC and the Palghar district, with valves for corrosive and hygienic service and quick local support.',
+    areas: ['Tarapur MIDC', 'Boisar', 'Palghar', 'Vasai-Virar', 'Dahanu', 'Thane'],
+    industries: ['Pharmaceutical', 'Chemical', 'Steel', 'Textile', 'Engineering'] },
+];
+
+export const locationPage = ({ l, s, manual, automation }) => {
+  const [name, addr, phone] = parseOffices(s.offices).find(o => o[0].toLowerCase().startsWith(l.office.toLowerCase())) || [];
+  return html`
+  <section class="page-head"><div class="wrap">
+    <p class="crumbs"><a href="/contact">Locations</a> / ${l.city}</p>
+    <h1>Industrial Valve Manufacturer &amp; Supplier in ${l.city}</h1>
+    <p class="lead">${l.intro}</p>
+    <div class="hero-actions">
+      ${phone && html`<a class="btn btn-primary" href="${tel(phone)}">Call ${l.city}: ${phone}</a>`}
+      <a class="btn btn-line" href="#enquire">Send Requirement</a>
+    </div>
+  </div></section>
+
+  <section><div class="wrap split">
+    <div>
+      <p class="eyebrow">Serving ${l.city}</p>
+      <h2>Ball, lined, jacketed and automated valves, supplied locally.</h2>
+      <p class="lead">From our ${l.role.toLowerCase()} we supply and support plants in:</p>
+      <ul class="chips">${l.areas.map(a => html`<li><span>${a}</span></li>`)}</ul>
+      <p class="lead" style="margin-top:28px">Industries we serve here:</p>
+      <ul class="chips">${l.industries.map(a => html`<li><span>${a}</span></li>`)}</ul>
+    </div>
+    ${name ? html`<div class="office loc-card"><p class="tag">${l.role}</p><h3>${name}</h3>${addr && html`<p>${addr}</p>`}${phone && html`<a href="${tel(phone)}">${phone}</a>`}
+      ${s.whatsapp && html`<a href="https://wa.me/${s.whatsapp}?text=${encodeURIComponent(`Enquiry from ${l.city}`)}" target="_blank" rel="noopener">WhatsApp us</a>`}</div>` : ''}
+  </div></section>
+
+  <section class="paper"><div class="wrap">
+    <p class="eyebrow">Products</p>
+    <h2>Valves available in ${l.city}.</h2>
+    <div class="group-title"><h3>Manual Valves</h3></div>
+    <ul class="chips">${manual.map(p => html`<li><a href="/products/${p.slug}">${p.name}</a></li>`)}</ul>
+    <div class="group-title" style="margin-top:32px"><h3>Valve Automation</h3></div>
+    <ul class="chips">${automation.map(p => html`<li><a href="/products/${p.slug}">${p.name}</a></li>`)}</ul>
+  </div></section>
+
+  <section class="contact" id="enquire"><div class="wrap">
+    <h2>Send your requirement to our ${l.city} team.</h2>
+    <div class="c-grid">${enquiryForm({ values: { message: `Location: ${l.city}\nValve type / size / class / material / qty: ` } })}${offices(s)}</div>
+  </div></section>`;
+};
+
 export const productsPage = ({ manual, automation }) => html`
   ${pageHead('Our Products', 'Valves for every process line.', 'Manual valves for reliable shutoff and isolation, and automated valves for remote and precise control.')}
   <section><div class="wrap">
+    <ul class="chips jump"><li><a href="#manual">Manual Valves (${manual.length})</a></li><li><a href="#automation">Valve Automation (${automation.length})</a></li></ul>
     <div class="group-title" id="manual"><h2>Manual Valves</h2><span class="tag">${manual.length} products</span></div>
     <div class="cards">${manual.map(productCard)}</div>
     <div class="group-title" id="automation" style="margin-top:88px"><h2>Valve Automation</h2><span class="tag">${automation.length} products</span></div>

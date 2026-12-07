@@ -87,6 +87,10 @@ test('public pages render', async () => {
   const proc = await (await go('/manufacturing-process')).text();
   assert.equal(proc.match(/<ol class="steps">.*?<\/ol>/s)[0].match(/<li/g).length, 9);
   assert.match(await (await go('/about')).text(), /Vision, mission and values/);
+  const vapi = await (await go('/locations/vapi')).text(); // office address comes from Settings → Offices
+  assert.match(vapi, /Supplier in Vapi/);
+  assert.match(vapi, /Empire Square/);
+  assert.equal((await go('/locations/nowhere')).status, 404);
 
   // nav flyouts list every product under its category, in admin sort order
   const nav = (await (await go('/about')).text()).match(/<ul class="sub">.*?<\/ul>\s*<\/li>\s*<\/ul>/s)[0];
